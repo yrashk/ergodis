@@ -23,6 +23,7 @@ pub mod binary_margin_lift;
 pub mod bitset;
 pub mod bounded_subset_sum;
 pub mod bp_osd;
+pub mod capacity_selection;
 pub mod character_sum;
 pub mod commutant;
 pub mod composition;

@@ -1,0 +1,26 @@
+[package]
+name = "ergodis-capacity-benchmark"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+publish = false
+autobenches = false
+
+[workspace]
+
+[build-dependencies]
+cc = "1"
+pkg-config = "0.3"
+
+[dev-dependencies]
+divan = "=0.1.21"
+ergodis = { path = "../..", default-features = false }
+serde_json = "1"
+
+[[bench]]
+name = "capacity"
+harness = false
+
+[profile.bench]
+lto = "thin"
+codegen-units = 1

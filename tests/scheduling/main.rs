@@ -18,3 +18,5 @@ mod scheduler_dual_arithmetic;
 mod scheduling_dense;
 #[path = "../subset_dense.rs"]
 mod subset_dense;
+#[path = "../weighted_capacity_selection.rs"]
+mod weighted_capacity_selection;

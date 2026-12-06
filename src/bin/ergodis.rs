@@ -1,5 +1,6 @@
 use anyhow::{bail, Context, Result};
 use clap::{Parser, Subcommand};
+use ergodis::capacity_selection;
 use ergodis::composition_io::{compose, FieldSpec, MatrixSpec};
 #[cfg(test)]
 use ergodis::composition_io::{ComposeInput, CostEntrySpec, CostTableSpec};
@@ -105,6 +106,18 @@ enum Command {
         /// Number of workers; defaults to available parallelism.
         #[arg(long, requires = "parallel")]
         threads: Option<NonZeroUsize>,
+    },
+    /// Maximize additive scores under one integer capacity.
+    CapacitySelect {
+        /// JSON input file, or '-' for standard input.
+        #[arg(short, long, default_value = "-")]
+        input: PathBuf,
+        /// Maximum solver workspace in bytes.
+        #[arg(long)]
+        workspace_bytes: Option<usize>,
+        /// Maximum capacity cells and score components to scan.
+        #[arg(long)]
+        work_units: Option<usize>,
     },
     /// Run a bundled domain demo model (storage, repair-DAG, QC-LDPC, vector-code, or GPU recovery).
     DemoApp {
@@ -496,6 +509,21 @@ struct ScheduleInput {
     families: Vec<Vec<Vec<u32>>>,
     #[serde(default)]
     positive_grading: Option<Vec<u32>>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct CapacitySelectInput {
+    capacity: u32,
+    priorities: usize,
+    families: Vec<Vec<capacity_selection::OptionScore>>,
+}
+
+#[derive(Debug, Serialize)]
+struct CapacitySelectOutput {
+    status: &'static str,
+    #[serde(flatten)]
+    optimum: capacity_selection::Optimum,
 }
 
 #[derive(Debug, Serialize)]
@@ -1453,6 +1481,28 @@ fn main() -> Result<()> {
             write_json(&run_with_threads(parallel, threads, || {
                 schedule(input, parallel)
             })?)
+        }
+        Command::CapacitySelect {
+            input,
+            workspace_bytes,
+            work_units,
+        } => {
+            let request: CapacitySelectInput = read_json(&input)?;
+            let defaults = capacity_selection::Limits::default();
+            let limits = capacity_selection::Limits {
+                workspace_bytes: workspace_bytes.unwrap_or(defaults.workspace_bytes),
+                work_units: work_units.unwrap_or(defaults.work_units),
+            };
+            let optimum = capacity_selection::solve(
+                request.capacity,
+                request.priorities,
+                &request.families,
+                limits,
+            )?;
+            write_json(&CapacitySelectOutput {
+                status: "optimal",
+                optimum,
+            })
         }
         Command::DemoApp { input } => {
             let input = read_json(&input)?;
