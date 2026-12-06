@@ -215,7 +215,8 @@ cargo run --release -- demo-app --input examples/data/gpu-checkpoint-recovery.js
 
 | Command | Purpose |
 | :--- | :--- |
-| `schedule` | Optimize discrete choices under resource capacities (`--parallel`) |
+| `schedule` | Maximize the number of assigned demands under resource capacities (`--parallel`) |
+| `capacity-select` | Maximize additive scores under one capacity ([input and witness format](docs/capacity-selection.md)) |
 | `rules-cert` | Evaluate a finite weighted/Boolean rule program and emit a checked certificate (`--support`) |
 | `demo-app` | Run bundled domain case-study models ([see all 6 models](docs/domain-case-studies.md#run-the-bundled-demo-app-examples)) |
 | `compose` | Compose a labelled cost table through an outer layer (`--parallel`) |
